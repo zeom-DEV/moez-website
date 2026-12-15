@@ -16,12 +16,12 @@
     ? location.hash.slice(10) : null;
   const directEntry=true; // Signature film is an optional, visitor-triggered experience.
   const escape=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const picture=id=>'<picture><source srcset="./assets/orbit-photos/'+id+'-mobile.webp" media="(max-width:680px)"><img src="./assets/orbit-photos/'+id+'-desktop.webp" alt="" width="640" height="860" loading="lazy" decoding="async"></picture>';
-  cards.innerHTML=services.map((s,i)=>'<button class="offer-card" type="button" data-index="'+i+'" aria-label="Découvrir l’offre '+escape(s.name)+'">'+
+  const picture=id=>'<picture aria-hidden="true"><source srcset="./assets/orbit-photos/'+id+'-mobile.webp" media="(max-width:680px)"><img src="./assets/orbit-photos/'+id+'-desktop.webp" alt="" width="640" height="860" loading="lazy" decoding="async"></picture>';
+  cards.innerHTML=services.map((s,i)=>'<button class="offer-card" type="button" data-index="'+i+'" aria-label="Découvrir la prestation '+escape(s.name)+'">'+
     picture(s.id)+'<span class="offer-card__head"><span>MOEZ / '+String(i+1).padStart(2,'0')+' — 06</span>'+
     (i===0?'<span class="offer-card__flag">MISSION PRINCIPALE</span>':'')+'</span>'+
     '<span class="offer-card__foot"><small>'+escape(s.tag)+'</small><strong>'+escape(s.name)+'</strong>'+
-    '<span class="offer-card__action">Explorer cette offre <b aria-hidden="true">↗</b></span></span></button>').join('');
+    '<span class="offer-card__action">Explorer cette prestation <b aria-hidden="true">↗</b></span></span></button>').join('');
   const allCards=$$('.offer-card',cards);
   const mod=n=>(n+services.length)%services.length;
   function showCard(index,fromUser=false){
@@ -52,7 +52,7 @@
       const li=document.createElement('li');li.textContent=t;return li;
     }));
     detailImage.src='./assets/orbit-photos/'+s.id+'-desktop.webp';
-    detailImage.alt='Illustration de l’offre '+s.name;
+    detailImage.alt='Illustration de la prestation '+s.name;
     detailResult.textContent=s.result;
     detailAction.textContent=s.contact+' ↗';
     detailAction.href='./?mission='+s.id+'#contact';
@@ -135,8 +135,8 @@
     cancelFallback();
     filmLoading.classList.add('is-hidden');
     filmEnd.classList.add('is-active');
-    $('#film-end-head').textContent=failed?'Découvrez mes solutions.':'Je prends le relais.';
-    filmMessage.textContent=failed?'Le film n’a pas pu être chargé. Les six solutions restent accessibles immédiatement.':
+    $('#film-end-head').textContent=failed?'Découvrez mes prestations.':'Je prends le relais.';
+    filmMessage.textContent=failed?'Le film n’a pas pu être chargé. Les six prestations restent accessibles immédiatement.':
       'Six prestations, un interlocuteur. Découvrez le périmètre qui correspond à votre besoin.';
     $('#film-discover').focus({preventScroll:true});
   }

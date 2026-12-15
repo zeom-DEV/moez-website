@@ -1,11 +1,18 @@
 # Refonte Signature — Validation avant mise en ligne
 
-Version de démonstration de `moezthabet.com` sur la branche `refonte-signature-preview-20261010`.
+État réel : `main` est la version publiée de `moezthabet.com` (dépôt `zeom-DEV/moez-website`).
+Améliorations préparées localement le 15 décembre 2026 (alignement CSM/identité, CTA de
+réservation, preuves, SEO, accessibilité) : **non publiées**, en attente de validation du
+propriétaire. La réservation est un lien externe Calendly
+(`calendly.com/moez-thabet-881988/30min`), pas une iframe ; choix Calendly vs Google
+Calendar encore à confirmer. Décisions restantes : trou 2024-2026 du parcours,
+contractualisation (direct ou via Essentiel-Outsourcing), mentions légales, tarif,
+sort des pages `prospection.html` (noindex ajouté localement) et `experience-v5.html`.
 
 ## Contrôles prioritaires
 - Vérifier les références professionnelles et toutes les allégations du parcours.
 - Compléter les mentions légales du statut indépendant, et vérifier les obligations applicables depuis la Tunisie.
-- Tester la réservation Calendly sur iPhone, Android et ordinateur (iframe desktop, lien externe mobile).
+- Tester la réservation Calendly sur iPhone, Android et ordinateur (lien externe).
 - Vérifier le formulaire : génération du brief local puis ouverture de l'application e-mail. Aucun envoi serveur automatique.
 - Auditer les contrastes, la navigation au clavier et les performances de l'URL de prévisualisation.
 - Vérifier les données structurées, sitemap et indexation une fois le site publié.

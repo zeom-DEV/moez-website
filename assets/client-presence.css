@@ -10,3 +10,28 @@ html{scroll-padding-top:20px}body{min-width:320px}button,select,textarea{font:in
 @media(prefers-reduced-motion:reduce){.hero-media img{animation:none}.process-track span{transition:none}}
 
 @media(max-width:680px){.header{gap:12px}.header-nav{gap:12px;flex-shrink:0}.header-nav a:first-child{font-size:9px;white-space:nowrap}.header-nav .nav-contact{white-space:nowrap}}
+
+/* Améliorations locales du 15 décembre 2026 (à valider avant publication) */
+.secondary-link{display:inline-flex;align-items:center;justify-content:space-between;gap:28px;min-width:min(100%,290px);min-height:61px;margin-left:14px;padding:19px 23px;background:transparent;color:#fff!important;text-transform:uppercase;font-size:12px;font-weight:800;letter-spacing:.08em;border:1px solid #ffffffb3;transition:transform .4s var(--ease),background .25s,color .25s;vertical-align:top}
+.secondary-link:hover{transform:translateY(-4px);background:#fff;color:#111!important}
+.secondary-link b{font-size:21px;font-weight:400}
+.tools-strip{display:flex;flex-wrap:wrap;align-items:center;gap:14px 34px;padding:22px var(--gutter);border-bottom:1px solid #383838;background:#0d0d0d;color:#e8e8e4;font-size:13px;font-weight:700;letter-spacing:.06em}
+.tools-strip__label{font-size:10px;letter-spacing:.2em;color:#bdbdb8}
+.current-mission{border-color:#fff!important;background:#1d1d1d}
+.mission-badge{display:inline-block;margin:10px 0 2px;padding:6px 9px;background:#fff;color:#111;font-size:9px;font-weight:800;letter-spacing:.16em}
+.contact-routes{list-style:none;margin:26px 0 4px;padding:0;max-width:560px}
+.contact-routes li{border-top:1px solid #444;padding:13px 0;color:#ddd;font-size:15px;line-height:1.6}
+.contact-routes strong{color:#fff}
+.evidence-link{font-size:15px!important;line-height:1.7;margin:0 0 28px}
+.evidence-link a{text-decoration:underline;text-underline-offset:5px;white-space:nowrap}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.collection-stage:focus-visible,.stage-controls button:focus-visible,.film button:focus-visible,.contact :focus-visible{outline-color:#fff}
+@media(max-width:680px){.secondary-link{margin:14px 0 0;width:100%}.tools-strip{gap:10px 20px;padding:20px 22px}.evidence-link a{white-space:normal}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .hero-media img{animation:none;transform:none}
+ .offer-card img,.primary-link,.secondary-link{transition:none}
+}
+/* Correctif mobile 2026-12-15 : éviter que le bouton Discutons déborde à 390px */
+@media(max-width:480px){.header{padding-inline:16px;gap:10px}.header-nav{gap:10px}.header-nav a{font-size:9px;letter-spacing:.06em}.header-nav .nav-contact{padding:9px 11px!important}.brand span{letter-spacing:.05em}}
