@@ -39,3 +39,171 @@ html{scroll-padding-top:20px}body{min-width:320px}button,select,textarea{font:in
 @media(max-width:680px){.header .brand span{display:none}.hero-copy{padding-top:150px}.hero-eyebrow{font-size:8.5px;letter-spacing:.1em;max-width:300px}}
 /* Correctif mobile 2026-12-15 (3) : dégager l'accroche du hero de l'en-tête sur petit écran */
 @media(max-width:680px){.hero-copy{padding-bottom:48px}.hero-eyebrow{font-size:8px;letter-spacing:.06em;max-width:330px}}
+
+/* ============================================================
+   Refonte 2026-12-15 (locale, à valider avant publication)
+   Direction validée par Mo : esprit casanovaparis.fr adapté à
+   son activité. Vert sapin #0e2a1f, crème #f6f1e7, sable
+   #e9dfc9, encre #14231c. Script italique + grandes capitales,
+   boutons pilules, cartes crème arrondies. Aucun contenu
+   nouveau : seuls les styles et la barre d'annonce changent.
+   ============================================================ */
+:root{--refonte-green:#0e2a1f;--refonte-cream:#f6f1e7;--refonte-sand:#e9dfc9;--refonte-ink:#14231c;--refonte-muted:#44524a;--refonte-line:#ddd2bd}
+body{background:var(--refonte-cream);color:var(--refonte-ink)}
+
+/* Barre d'annonce + en-tête crème */
+.announce-bar{background:var(--refonte-green);color:var(--refonte-cream);text-align:center;padding:10px 16px;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;line-height:1.7}
+.header,.service-page .header{position:relative;background:var(--refonte-cream);color:var(--refonte-ink);border-bottom:1px solid var(--refonte-line);min-height:0}
+.header .brand{color:var(--refonte-ink)}
+.header .brand span{display:block;font-size:9px;letter-spacing:.42em;margin-top:2px}
+.header-nav a{color:var(--refonte-ink)}
+.header-nav .nav-contact{border:1px solid var(--refonte-ink);border-radius:999px;padding:12px 20px!important}
+.header-nav .nav-contact:hover{background:var(--refonte-green);color:var(--refonte-cream);border-color:var(--refonte-green)}
+
+/* Héros plein écran, script + capitales */
+.hero{background:var(--refonte-green)}
+.hero-media img{filter:grayscale(.25) brightness(.88);object-position:center 20%}
+.hero-title{text-transform:uppercase;font-size:clamp(52px,8.5vw,118px);line-height:.98;letter-spacing:-.045em}
+.hero-title::first-line{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;text-transform:none;font-size:.42em;letter-spacing:-.02em}
+.hero-title em{font-family:inherit;font-style:normal;font-weight:inherit;text-transform:uppercase;letter-spacing:inherit}
+.hero-eyebrow{color:var(--refonte-sand)}
+.hero-facts{color:#e8e2d2}
+.hero-vertical{color:#cfc7ae}
+
+/* Boutons pilules */
+.primary-link{background:var(--refonte-cream);color:var(--refonte-green)!important;border:1px solid var(--refonte-cream);border-radius:999px}
+.primary-link:hover{background:var(--refonte-sand)}
+.secondary-link{border-radius:999px;border-color:#ffffffb3}
+.secondary-link:hover{background:#fff;color:var(--refonte-green)!important}
+.signature-link{color:#e8e2d2}
+.working-method .primary-link,.proof-section .primary-link,.detail .primary-link,.service-scope .primary-link,.service-evidence .primary-link,.service-contact .primary-link{background:var(--refonte-green);color:var(--refonte-cream)!important;border-color:var(--refonte-green)}
+.working-method .primary-link:hover,.proof-section .primary-link:hover,.detail .primary-link:hover,.service-scope .primary-link:hover,.service-evidence .primary-link:hover,.service-contact .primary-link:hover{background:#17402f}
+
+/* Titres de sections : première ligne script, suite en capitales */
+.section-head h2,.working-method h2,.career-section h2,.proof-section h2,.home-faq h2,.contact h2,.detail h2{text-transform:uppercase}
+.section-head h2::first-line,.working-method h2::first-line,.career-section h2::first-line,.proof-section h2::first-line,.home-faq h2::first-line,.contact h2::first-line,.detail h2::first-line{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;text-transform:none;font-size:.6em;letter-spacing:-.02em}
+.section-kicker{color:inherit;opacity:.75}
+
+/* Bandeaux sous le héros */
+.positioning-strip{background:var(--refonte-cream);color:var(--refonte-ink);border-block:1px solid var(--refonte-line)}
+.tools-strip{background:var(--refonte-sand);color:var(--refonte-ink);border-bottom:1px solid var(--refonte-line)}
+.tools-strip__label{color:var(--refonte-muted)}
+
+/* Prestations : section verte, cartes crème arrondies */
+.collection{background:var(--refonte-green);color:var(--refonte-cream)}
+.collection .section-head p{color:#ddd6c2}
+.offer-card{border-radius:22px;border:1px solid #ffffff33}
+.offer-card__flag{border-radius:999px;background:#0e2a1fcc}
+.stage-controls{color:var(--refonte-cream)}
+.stage-controls button{border-radius:999px}
+.quick-services a{background:var(--refonte-cream);color:var(--refonte-ink);border:1px solid var(--refonte-line);border-radius:18px}
+.quick-services a:first-child{background:var(--refonte-sand);border-color:var(--refonte-sand)}
+.quick-services a:hover{background:#fff}
+.collection-status{color:#ddd6c2}
+.detail{background:var(--refonte-cream);color:var(--refonte-ink)}
+
+/* Méthode : crème, cartes douces */
+.working-method{background:var(--refonte-cream);color:var(--refonte-ink)}
+.method-grid article{background:#fffdf6;border:1px solid var(--refonte-line);border-radius:22px;padding:28px}
+.method-grid article p{color:var(--refonte-muted)}
+
+/* Parcours : vert, cartes crème */
+.career-section{background:var(--refonte-green);color:var(--refonte-cream)}
+.career-section .section-head p{color:#ddd6c2}
+.career-grid article{background:var(--refonte-cream);color:var(--refonte-ink);border:1px solid var(--refonte-line);border-radius:22px}
+.career-grid article p{color:var(--refonte-muted)}
+.career-grid .current-mission{background:var(--refonte-sand);border-color:var(--refonte-sand)!important}
+.mission-badge{background:var(--refonte-green);color:var(--refonte-cream);border-radius:999px}
+.career-note{color:#cfc7ae}
+
+/* Réalisation + FAQ */
+.proof-section{background:var(--refonte-cream);color:var(--refonte-ink)}
+.proof-section p{color:var(--refonte-muted)}
+.proof-section aside{background:var(--refonte-green);color:var(--refonte-cream);border-radius:22px}
+.proof-section aside p{color:#ddd6c2}
+.home-faq{background:var(--refonte-sand);color:var(--refonte-ink)}
+.home-faq details{border-top:1px solid #c9b992}
+.home-faq summary{color:var(--refonte-ink)}
+.home-faq details p{color:var(--refonte-muted)}
+
+/* Contact : vert, formulaire crème */
+.contact{background:var(--refonte-green);color:var(--refonte-cream)}
+.contact p{color:#e8e2d2}
+.contact-routes li{border-top:1px solid #ffffff33;color:#e8e2d2}
+.contact-routes strong{color:#fff}
+.mission-brief{background:var(--refonte-cream);color:var(--refonte-ink);border:1px solid var(--refonte-line);border-radius:22px}
+.mission-brief select,.mission-brief textarea{background:#fffdf6;color:var(--refonte-ink);border:1px solid var(--refonte-line);border-radius:12px}
+.mission-brief .primary-link{background:var(--refonte-green);color:var(--refonte-cream)!important;border-color:var(--refonte-green)}
+.copy-brief{border:1px solid var(--refonte-ink);color:var(--refonte-ink);border-radius:999px;background:transparent}
+.brief-help{color:var(--refonte-muted)!important}
+
+/* Pied de page vert */
+.footer{background:var(--refonte-green);color:#ddd6c2;border-top:none}
+.footer a{color:var(--refonte-cream)}
+
+/* Pages prestations */
+.service-page{background:var(--refonte-cream)}
+.service-hero{background:var(--refonte-cream);color:var(--refonte-ink)}
+.service-hero h1{text-transform:uppercase;letter-spacing:-.04em}
+.service-hero p{color:var(--refonte-muted)}
+.service-hero .service-lede{color:var(--refonte-ink)}
+.service-hero figure img{border-radius:22px;border:1px solid var(--refonte-line);filter:grayscale(.25)}
+.back-link{color:var(--refonte-green)}
+.service-scope{background:var(--refonte-green);color:var(--refonte-cream)}
+.service-scope p{color:#e8e2d2}
+.service-scope .tool-line{color:#cfc7ae}
+.scope-result{background:var(--refonte-cream);color:var(--refonte-ink);border-radius:22px}
+.scope-result p{color:var(--refonte-muted)}
+.scope-note{color:var(--refonte-muted);border-top:1px solid var(--refonte-line)}
+.process-section{background:var(--refonte-cream);color:var(--refonte-ink)}
+.process-section p{color:var(--refonte-muted)}
+.process-widget{background:#fffdf6;border:1px solid var(--refonte-line);border-radius:22px}
+.process-buttons button{background:var(--refonte-cream);color:var(--refonte-muted);border:1px solid var(--refonte-line);border-radius:14px}
+.process-buttons button[aria-pressed=true]{background:var(--refonte-green);color:var(--refonte-cream);border-color:var(--refonte-green)}
+.process-output{border-top:1px solid var(--refonte-line)}
+.process-output p{color:var(--refonte-ink)}
+.process-track{background:var(--refonte-sand)}
+.process-track span{background:var(--refonte-green)}
+.process-widget>small{color:var(--refonte-muted)}
+.service-evidence{background:var(--refonte-sand);color:var(--refonte-ink)}
+.service-evidence p{color:var(--refonte-muted)}
+.service-faq{background:var(--refonte-cream);color:var(--refonte-ink)}
+.service-faq details{border-top:1px solid var(--refonte-line)}
+.service-faq details p{color:var(--refonte-muted)}
+.service-contact{background:var(--refonte-green);color:var(--refonte-cream)}
+.service-contact p{color:#e8e2d2}
+.service-contact .primary-link{background:var(--refonte-cream);color:var(--refonte-green)!important;border-color:var(--refonte-cream)}
+.plain-contact{color:var(--refonte-cream)}
+.more-services{background:var(--refonte-cream);color:var(--refonte-ink)}
+.more-services a{background:#fffdf6;color:var(--refonte-ink);border:1px solid var(--refonte-line);border-radius:18px}
+.more-services a:hover{background:var(--refonte-sand)}
+.legal-content{background:var(--refonte-cream);color:var(--refonte-ink)}
+.legal-content p{color:var(--refonte-muted)}
+.legal-content h1{text-transform:uppercase}
+.detail-list li{border-color:#ffffff33}
+
+/* Mobile refonte */
+@media(max-width:680px){
+ .announce-bar{font-size:9.5px;letter-spacing:.12em;padding:9px 12px}
+ .header .brand span{display:block;font-size:8px;letter-spacing:.42em}
+ .hero{min-height:82svh}
+ .hero-copy{padding-top:56px;padding-bottom:48px}
+ .hero-title{font-size:clamp(46px,13.5vw,64px)}
+ .primary-link,.secondary-link{width:100%;margin-left:0}
+ .secondary-link{margin-top:12px}
+ .method-grid article,.career-grid article{padding:24px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-media img{animation:none;transform:none}
+}
+/* Refonte correctif 1 : titre du héros en blanc sur portrait, script en casse phrase */
+.hero{color:#fff}
+.hero-title{color:#fff}
+.hero-script{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;text-transform:none;font-size:.42em;letter-spacing:-.02em}
+.hero-media img{filter:grayscale(.15) brightness(1)}
+.hero-sub{color:#f2ecdc}
+.hero-title::first-line{font-size:1em}
+/* Refonte correctif 2 : contraste des dates du parcours, badge, images couleur */
+.career-grid article span{color:var(--refonte-muted)}
+.mission-badge{display:block;width:fit-content;margin:10px 0 4px}
+.offer-card img{filter:grayscale(.2) brightness(.95)}
