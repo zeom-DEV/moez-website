@@ -37,3 +37,5 @@ html{scroll-padding-top:20px}body{min-width:320px}button,select,textarea{font:in
 @media(max-width:480px){.header{padding-inline:16px;gap:10px}.header-nav{gap:10px}.header-nav a{font-size:9px;letter-spacing:.06em}.header-nav .nav-contact{padding:9px 11px!important}.brand span{letter-spacing:.05em}}
 /* Correctif mobile 2026-12-15 (2) : le sous-titre du logo, allongé avec CSM, chevauchait l'accroche du hero sur petit écran */
 @media(max-width:680px){.header .brand span{display:none}.hero-copy{padding-top:150px}.hero-eyebrow{font-size:8.5px;letter-spacing:.1em;max-width:300px}}
+/* Correctif mobile 2026-12-15 (3) : dégager l'accroche du hero de l'en-tête sur petit écran */
+@media(max-width:680px){.hero-copy{padding-bottom:48px}.hero-eyebrow{font-size:8px;letter-spacing:.06em;max-width:330px}}
