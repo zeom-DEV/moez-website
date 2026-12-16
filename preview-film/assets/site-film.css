@@ -131,3 +131,4 @@ header{background:linear-gradient(#000e,#0000)}
 .compteurs span{color:#d6d0c4;font-size:.9rem}
 @media(max-width:640px){.scroll-hint{display:none}.sound-toggle{bottom:16vh}.flight-copy{bottom:12vh}.numero{font-size:4.5rem;top:9vh}}
 @media(prefers-reduced-motion:reduce){.scroll-hint,.dispo .dot{animation:none}}
+@media(max-width:640px){h1{font-size:2.3rem}.hero .contenu{padding-bottom:9vh}.sound-toggle{bottom:auto;top:4.6rem;right:1rem}.dispo{font-size:.78rem}.btn{padding:.9rem 1.3rem}.facts{font-size:.72rem}}
