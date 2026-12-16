@@ -43,28 +43,24 @@ if(!reduced&&"IntersectionObserver" in window){
 function playHero(){if(heroV&&!reduced){if(!window.__soundOn){heroV.muted=true;}var pr=heroV.play();if(pr)pr.catch(function(){});}}
 if(heroV){heroV.addEventListener("canplay",playHero);["pointerdown","touchstart","scroll","keydown"].forEach(function(ev){window.addEventListener(ev,playHero,{passive:true,once:true});});}
 // --- Son fluide : même vidéo, même lecture, aucun redémarrage.
-// Autoplay muet (obligatoire), sous-titres synchronisés, démutage en fondu
-// WebAudio à la première interaction reconnue (tap/clic/touche ; le scroll
-// seul ne compte pas comme activation, revue Codex), fondu sortant piloté
-// par la sortie du héros, choix utilisateur prioritaire et mémorisé.
+// Correctif Android (bug signalé par Mo, revue Codex) : suppression du
+// routage WebAudio (createMediaElementSource reroute la sortie ; contexte
+// suspendu = silence malgré muted=false) et du double basculement
+// (pointerdown global activait, puis le click du bouton coupait).
+// Voie principale fiable : démutage direct dans le geste, fondu volume rAF.
 var soundBtn=document.getElementById("sound-toggle"),soundHint=document.getElementById("sound-hint"),caption=document.getElementById("hero-caption");
 window.__soundOn=false;
 var userMuted=false;try{userMuted=sessionStorage.getItem("moez-son")==="off";}catch(e){}
-var actx=null,gainNode=null,audioReady=false,heroVisible=1;
-function setupAudio(){
- if(audioReady||!heroV)return true;
- try{
-  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
-  actx=new AC();
-  var src=actx.createMediaElementSource(heroV);
-  gainNode=actx.createGain();gainNode.gain.value=0;
-  src.connect(gainNode);gainNode.connect(actx.destination);
-  audioReady=true;return true;
- }catch(e){return false;}
-}
-function fadeGain(to,ms){
- if(audioReady&&gainNode){var t=actx.currentTime;gainNode.gain.cancelScheduledValues(t);gainNode.gain.setValueAtTime(gainNode.gain.value,t);gainNode.gain.linearRampToValueAtTime(to,t+ms/1000);}
- else if(heroV){heroV.volume=Math.max(0,Math.min(1,to));}
+var heroVisible=1,fadeRaf=null;
+function fadeVolume(to,ms){
+ if(!heroV)return;
+ if(fadeRaf)cancelAnimationFrame(fadeRaf);
+ var from=heroV.volume,t0=null;to=Math.max(0,Math.min(1,to));
+ if(ms<=0){heroV.volume=to;return;}
+ function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/ms);
+  heroV.volume=from+(to-from)*p;
+  if(p<1)fadeRaf=requestAnimationFrame(step);else fadeRaf=null;}
+ fadeRaf=requestAnimationFrame(step);
 }
 function reflectBtn(){
  if(!soundBtn)return;
@@ -75,27 +71,31 @@ function reflectBtn(){
 }
 function activateSound(){
  if(!heroV||window.__soundOn||userMuted)return;
- var ok=setupAudio();
- heroV.muted=false;heroV.defaultMuted=false;heroV.loop=true;
- if(ok&&actx&&actx.state==="suspended")actx.resume();
- var pr=heroV.play();if(pr)pr.catch(function(){});
+ // Dans le geste, avant tout await : démutage direct, voie native.
+ heroV.volume=0;heroV.muted=false;heroV.defaultMuted=false;heroV.loop=true;
+ var pr=heroV.play();
+ if(pr)pr.catch(function(){heroV.muted=true;window.__soundOn=false;reflectBtn();});
  window.__soundOn=true;
- fadeGain(Math.max(0,heroVisible),700);
+ fadeVolume(Math.max(0,heroVisible),700);
  try{sessionStorage.setItem("moez-son","on");}catch(e){}
  reflectBtn();
 }
 function deactivateSound(byUser){
  if(!heroV)return;
- fadeGain(0,350);
+ fadeVolume(0,300);
  window.__soundOn=false;
  if(byUser){userMuted=true;try{sessionStorage.setItem("moez-son","off");}catch(e){}}
- setTimeout(function(){if(!window.__soundOn&&heroV)heroV.muted=true;},380);
+ setTimeout(function(){if(!window.__soundOn&&heroV)heroV.muted=true;},330);
  reflectBtn();
 }
 if(heroV){
- ["pointerdown","touchend","keydown"].forEach(function(ev){
-  window.addEventListener(ev,function(){activateSound();},{passive:true});
- });
+ // Première interaction naturelle : pointerdown couvre tactile et souris.
+ // Le bouton son est exclu, sinon son click rebascule et coupe aussitôt.
+ window.addEventListener("pointerdown",function(e){
+  if(e.target&&e.target.closest&&e.target.closest("#sound-toggle"))return;
+  activateSound();
+ },{passive:true});
+ window.addEventListener("keydown",function(){activateSound();},{passive:true});
 }
 if(soundBtn&&heroV){soundBtn.addEventListener("click",function(e){
  e.stopPropagation();
@@ -103,19 +103,25 @@ if(soundBtn&&heroV){soundBtn.addEventListener("click",function(e){
  else{userMuted=false;activateSound();}
 });}
 reflectBtn();
-// Fondu sortant piloté par la progression de sortie du héros (pas de seuil brutal)
-function heroExit(){
- if(!heroV)return;
- var sec=document.querySelector(".hero");if(!sec)return;
- var r=sec.getBoundingClientRect(),vh=window.innerHeight;
+// Fondu sortant piloté par la sortie du héros, coalescé en rAF avec la
+// barre de progression : un seul écouteur scroll, aucune lecture de layout
+// répétée dans la même frame.
+var scrollTicking=false;
+function onScrollFrame(){
+ scrollTicking=false;
+ progress();
+ if(!heroV||!heroSec)return;
+ var r=heroSec.getBoundingClientRect(),vh=window.innerHeight;
  var out=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-vh*.35)));
  heroVisible=1-out;
- if(window.__soundOn)fadeGain(Math.max(0,1-out*1.15),120);
+ if(window.__soundOn&&!fadeRaf)heroV.volume=Math.max(0,Math.min(1,1-out*1.15));
 }
-window.addEventListener("scroll",function(){requestAnimationFrame(heroExit);},{passive:true});
+window.addEventListener("scroll",function(){
+ if(!scrollTicking){scrollTicking=true;requestAnimationFrame(onScrollFrame);}
+},{passive:true});
 document.addEventListener("visibilitychange",function(){
- if(document.hidden&&window.__soundOn)fadeGain(0,150);
- else if(window.__soundOn)fadeGain(Math.max(0,heroVisible),400);
+ if(document.hidden&&window.__soundOn)fadeVolume(0,150);
+ else if(window.__soundOn)fadeVolume(Math.max(0,heroVisible),400);
 });
 // Sous-titres français synchronisés (le message passe sans le son)
 var SUBS=[[0.6,2.95,"Vos clients mécontents écrivent des avis !"],[2.95,6.15,"Vos clients satisfaits, eux, disparaissent en silence."],[8.6,12.35,"Chaque semaine, des clients livrés et contents ne diront jamais rien de vous."],[12.35,15.4,"Parce que personne ne leur a demandé, au bon moment !"],[16.6,18.1,"Moi, c'est Moez !"],[18.1,23,"Plus de dix ans d'expérience en relation client et suivi commercial, pour des entreprises francophones !"],[24.5,26.2,"Je vérifie chaque dossier."],[26.2,27.9,"Je règle ce qui ne va pas."],[27.9,30.05,"Et quand tout va bien, je demande l'avis !"],[30.05,31.6,"Sans pression, sans faux avis."],[32.1,35.55,"Vos prochains avis cinq étoiles sont déjà chez vos clients livrés !"],[35.55,37.25,"Allons les chercher ensemble."],[37.25,39.95,"contact@moezthabet.com"]];
@@ -173,11 +179,13 @@ if(heroMedia&&!reduced){
  else preloadAround(0);
  window.addEventListener("touchstart",function(){segs.forEach(function(sg){if(sg.ready&&sg.video.paused){var p=sg.video.play();if(p)p.then(function(){sg.video.pause();}).catch(function(){});}});},{passive:true,once:true});
  function lingerEase(x,L){if(!L)return x;var c=x-.5;return (1-L)*x+L*(4*c*c*c+.5);}
- var ticking=false;
+ var ticking=false,wrapH=0;
+ copies.forEach(function(c){c.style.transition="opacity .45s,transform .45s";});
  function read(){
   ticking=false;
   var rect=wrap.getBoundingClientRect(),vh=window.innerHeight;
-  var span=wrap.offsetHeight-vh;if(span<=0)return;
+  if(!wrapH)wrapH=wrap.offsetHeight;
+  var span=wrapH-vh;if(span<=0)return;
   var prog=Math.max(0,Math.min(1,-rect.top/span));
   if(barFill)barFill.style.transform="scaleX("+prog+")";
   var pos=prog*total,acc=0,active=0;
@@ -189,8 +197,10 @@ if(heroMedia&&!reduced){
    if(pos<start-fade*sg.w||pos>end+fade*sg.w)op=0;
    else if(pos<start)op=(pos-(start-fade*sg.w))/(fade*sg.w);
    else if(pos>end)op=1-(pos-end)/(fade*sg.w);
-   sg.video.style.opacity=op.toFixed(3);
-   sg.video.style.transform="scale("+(1.1-.07*local)+")";
+   var opR=Math.round(op*200)/200;
+   if(sg._op!==opR){sg._op=opR;sg.video.style.opacity=opR;
+    sg.video.style.visibility=opR>0?"visible":"hidden";}
+   if(op>0)sg.video.style.transform="scale("+(1.1-.07*local)+")";
    if(op>0){active=i;preloadAround(i);
     if(sg.ready&&!reduced){
      var target=lingerEase(local,sg.linger||0)*(sg.dur||8);
@@ -201,12 +211,12 @@ if(heroMedia&&!reduced){
   copies.forEach(function(c,ci){
    var segIdx=-1;segs.forEach(function(sg,i){if(sg.copy===ci)segIdx=i;});
    var on=(segIdx===active);
-   c.style.opacity=on?1:0;c.style.transform="translateY("+(on?0:26)+"px)";c.style.transition="opacity .45s,transform .45s";
+   if(c._on!==on){c._on=on;c.style.opacity=on?1:0;c.style.transform="translateY("+(on?0:26)+"px)";}
   });
  }
  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(read);}}
  window.addEventListener("scroll",onScroll,{passive:true});
- window.addEventListener("resize",onScroll,{passive:true});
+ window.addEventListener("resize",function(){wrapH=0;onScroll();},{passive:true});
  read();
 })();
 // Compteurs animés
@@ -234,7 +244,7 @@ function progress(){
  var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
  if(bar)bar.style.transform="scaleX("+(max>0?h.scrollTop/max:0)+")";
 }
-window.addEventListener("scroll",progress,{passive:true});progress();
+progress();
 // Titres lettre par lettre (préserve les .script et les <br>)
 function split(el){
  Array.prototype.slice.call(el.childNodes).forEach(function(node){
