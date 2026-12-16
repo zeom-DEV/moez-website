@@ -40,14 +40,93 @@ if(!reduced&&"IntersectionObserver" in window){
 }
 
 // --- Ouverture film : autoplay immédiat, reprise au premier geste si bloqué
-function playHero(){if(heroV&&!reduced){heroV.muted=heroV.defaultMuted=true;var pr=heroV.play();if(pr)pr.catch(function(){});}}
+function playHero(){if(heroV&&!reduced){if(!window.__soundOn){heroV.muted=true;}var pr=heroV.play();if(pr)pr.catch(function(){});}}
 if(heroV){heroV.addEventListener("canplay",playHero);["pointerdown","touchstart","scroll","keydown"].forEach(function(ev){window.addEventListener(ev,playHero,{passive:true,once:true});});}
-// Petit contrôle son en coin : bascule la pub complète avec son dans le héros même
-var soundBtn=document.getElementById("sound-toggle"),soundOn=false;
-if(soundBtn&&heroV){soundBtn.addEventListener("click",function(){
- if(!soundOn){loadMedia("pub-complete").then(function(url){var t=heroV.currentTime;heroV.src=url;heroV.muted=false;heroV.loop=false;heroV.currentTime=Math.min(t,40);heroV.play().catch(function(){});soundOn=true;soundBtn.textContent="🔊";soundBtn.setAttribute("aria-pressed","true");soundBtn.setAttribute("aria-label","Couper le son");});}
- else{heroV.muted=true;soundOn=false;soundBtn.textContent="🔇";soundBtn.setAttribute("aria-pressed","false");soundBtn.setAttribute("aria-label","Activer le son de la publicité");}
+// --- Son fluide : même vidéo, même lecture, aucun redémarrage.
+// Autoplay muet (obligatoire), sous-titres synchronisés, démutage en fondu
+// WebAudio à la première interaction reconnue (tap/clic/touche ; le scroll
+// seul ne compte pas comme activation, revue Codex), fondu sortant piloté
+// par la sortie du héros, choix utilisateur prioritaire et mémorisé.
+var soundBtn=document.getElementById("sound-toggle"),soundHint=document.getElementById("sound-hint"),caption=document.getElementById("hero-caption");
+window.__soundOn=false;
+var userMuted=false;try{userMuted=sessionStorage.getItem("moez-son")==="off";}catch(e){}
+var actx=null,gainNode=null,audioReady=false,heroVisible=1;
+function setupAudio(){
+ if(audioReady||!heroV)return true;
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  actx=new AC();
+  var src=actx.createMediaElementSource(heroV);
+  gainNode=actx.createGain();gainNode.gain.value=0;
+  src.connect(gainNode);gainNode.connect(actx.destination);
+  audioReady=true;return true;
+ }catch(e){return false;}
+}
+function fadeGain(to,ms){
+ if(audioReady&&gainNode){var t=actx.currentTime;gainNode.gain.cancelScheduledValues(t);gainNode.gain.setValueAtTime(gainNode.gain.value,t);gainNode.gain.linearRampToValueAtTime(to,t+ms/1000);}
+ else if(heroV){heroV.volume=Math.max(0,Math.min(1,to));}
+}
+function reflectBtn(){
+ if(!soundBtn)return;
+ soundBtn.textContent=window.__soundOn?"🔊":"🔇";
+ soundBtn.setAttribute("aria-pressed",window.__soundOn?"true":"false");
+ soundBtn.setAttribute("aria-label",window.__soundOn?"Couper le son":"Activer le son");
+ if(soundHint)soundHint.classList.toggle("gone",window.__soundOn||userMuted);
+}
+function activateSound(){
+ if(!heroV||window.__soundOn||userMuted)return;
+ var ok=setupAudio();
+ heroV.muted=false;heroV.defaultMuted=false;heroV.loop=true;
+ if(ok&&actx&&actx.state==="suspended")actx.resume();
+ var pr=heroV.play();if(pr)pr.catch(function(){});
+ window.__soundOn=true;
+ fadeGain(Math.max(0,heroVisible),700);
+ try{sessionStorage.setItem("moez-son","on");}catch(e){}
+ reflectBtn();
+}
+function deactivateSound(byUser){
+ if(!heroV)return;
+ fadeGain(0,350);
+ window.__soundOn=false;
+ if(byUser){userMuted=true;try{sessionStorage.setItem("moez-son","off");}catch(e){}}
+ setTimeout(function(){if(!window.__soundOn&&heroV)heroV.muted=true;},380);
+ reflectBtn();
+}
+if(heroV){
+ ["pointerdown","touchend","keydown"].forEach(function(ev){
+  window.addEventListener(ev,function(){activateSound();},{passive:true});
+ });
+}
+if(soundBtn&&heroV){soundBtn.addEventListener("click",function(e){
+ e.stopPropagation();
+ if(window.__soundOn)deactivateSound(true);
+ else{userMuted=false;activateSound();}
 });}
+reflectBtn();
+// Fondu sortant piloté par la progression de sortie du héros (pas de seuil brutal)
+function heroExit(){
+ if(!heroV)return;
+ var sec=document.querySelector(".hero");if(!sec)return;
+ var r=sec.getBoundingClientRect(),vh=window.innerHeight;
+ var out=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-vh*.35)));
+ heroVisible=1-out;
+ if(window.__soundOn)fadeGain(Math.max(0,1-out*1.15),120);
+}
+window.addEventListener("scroll",function(){requestAnimationFrame(heroExit);},{passive:true});
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden&&window.__soundOn)fadeGain(0,150);
+ else if(window.__soundOn)fadeGain(Math.max(0,heroVisible),400);
+});
+// Sous-titres français synchronisés (le message passe sans le son)
+var SUBS=[[0.6,2.95,"Vos clients mécontents écrivent des avis !"],[2.95,6.15,"Vos clients satisfaits, eux, disparaissent en silence."],[8.6,12.35,"Chaque semaine, des clients livrés et contents ne diront jamais rien de vous."],[12.35,15.4,"Parce que personne ne leur a demandé, au bon moment !"],[16.6,18.1,"Moi, c'est Moez !"],[18.1,23,"Plus de dix ans d'expérience en relation client et suivi commercial, pour des entreprises francophones !"],[24.5,26.2,"Je vérifie chaque dossier."],[26.2,27.9,"Je règle ce qui ne va pas."],[27.9,30.05,"Et quand tout va bien, je demande l'avis !"],[30.05,31.6,"Sans pression, sans faux avis."],[32.1,35.55,"Vos prochains avis cinq étoiles sont déjà chez vos clients livrés !"],[35.55,37.25,"Allons les chercher ensemble."],[37.25,39.95,"contact@moezthabet.com"]];
+if(heroV&&caption){
+ heroV.addEventListener("timeupdate",function(){
+  var t=heroV.currentTime,txt="";
+  for(var i=0;i<SUBS.length;i++){if(t>=SUBS[i][0]&&t<SUBS[i][1]){txt=SUBS[i][2];break;}}
+  if(caption.textContent!==txt)caption.textContent=txt;
+  caption.classList.toggle("on",!!txt);
+ });
+}
 // La vidéo bouge avec la souris (desktop) / inclinaison (mobile si dispo sans permission)
 var heroMedia=document.getElementById("hero-media"),heroSec=document.querySelector(".hero");
 if(heroMedia&&!reduced){
