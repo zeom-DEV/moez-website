@@ -228,7 +228,9 @@ if(heroMedia&&!reduced){
    var span2=wrap.offsetHeight-window.innerHeight;
    window.scrollTo({top:wrap.offsetTop+prog2*span2,behavior:reduced?"auto":"smooth"});
  });});
+ var numeroEl=wrap.querySelector(".numero");
  function syncNav(activeSeg){var ci=segs[activeSeg]?segs[activeSeg].copy:-1;
+   if(numeroEl&&ci>=0)numeroEl.textContent="0"+(ci+1);
    navBtns.forEach(function(b){b.classList.toggle("on",+b.dataset.chapter===ci);});}
  function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(read);}}
  window.addEventListener("scroll",onScroll,{passive:true});
