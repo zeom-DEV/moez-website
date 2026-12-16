@@ -270,3 +270,186 @@ nav a:last-child{background:#f7f1e3;color:#0b0b0b;border-radius:999px;padding:.4
  .hero-caption{padding-left:1rem;min-height:3.4rem;display:flex;align-items:center}
 }
 @media(max-width:640px){.sound-hint{top:4.1rem}}
+
+/* ===== Préversion 9 : bouton son qui tombe du ciel, situations, preuve ===== */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.flight-copy{opacity:1}
+.js .flight-copy{opacity:0}
+.scene-tc{color:var(--gris);font-size:.72rem;letter-spacing:.08em}
+.scene-indicator{bottom:4.3rem}
+body.son-on .hero-caption{box-shadow:inset 0 3px 0 var(--vert-vif)}
+.scroll-hint{opacity:0;transition:opacity .8s}
+body.son-on .scroll-hint{opacity:1}
+.numero.flash{animation:numero-flash .7s ease}
+@keyframes numero-flash{0%{opacity:.25}35%{opacity:1;-webkit-text-stroke-color:#2fae6e}100%{opacity:1}}
+.avis-absent{margin-top:1.6rem;display:inline-flex;flex-direction:column;gap:.15rem;border:1px dashed #ffffff55;border-radius:.8rem;padding:.75rem 1.1rem;background:#0007}
+.avis-etoiles{color:transparent;-webkit-text-stroke:1px #f5f2ec88;letter-spacing:.35em;font-size:1.15rem;line-height:1.2}
+.avis-note{font-family:"Instrument Serif",Georgia,serif;font-style:italic;color:#d6d0c4;font-size:1.02rem}
+
+/* Bouton son : un seul élément. Desktop ciel haut-droite (enfant direct de
+   section.hero), mobile emplacement réservé dans le flux (.son-slot). */
+.son-slot{display:none}
+#sound-toggle{position:absolute;top:6.5rem;right:clamp(1rem,6vw,5rem);bottom:auto;z-index:8;
+ display:flex;align-items:center;gap:.7rem;width:266px;height:64px;
+ padding:0 1.05rem 0 .55rem;border-radius:999px;border:0;background:transparent;
+ color:var(--blanc);cursor:pointer;font:inherit;text-align:left}
+/* fond en pseudo-élément : le dépliage est un transform, zéro CLS */
+#sound-toggle::before{content:"";position:absolute;inset:0;border-radius:999px;
+ border:1px solid #2fae6e99;background:linear-gradient(135deg,#14532d,#0e3b2e 60%,#0a2e22);
+ box-shadow:0 18px 44px #000a,inset 0 1px 0 #ffffff2a;transform-origin:right center}
+.js #sound-toggle{opacity:0;pointer-events:none}
+#sound-toggle.posee,#sound-toggle.dock{opacity:1;pointer-events:auto}
+#sound-toggle:focus-visible{outline:3px solid var(--vert-vif);outline-offset:3px;box-shadow:0 0 0 6px #000}
+.son-icone{position:relative;z-index:1;flex:0 0 48px;width:48px;height:48px;border-radius:50%;
+ background:var(--vert-vif);display:grid;place-items:center;color:#06281a}
+.son-icone svg{width:26px;height:26px;display:block}
+.son-icone::before,.son-icone::after{content:"";position:absolute;inset:-2px;
+ border:2px solid var(--vert-vif);border-radius:50%;opacity:0;pointer-events:none}
+.son-label{position:relative;z-index:1;font-weight:750;font-size:1.06rem;white-space:nowrap}
+.son-label em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;
+ color:var(--vert-vif);font-size:1.38em;line-height:1}
+.son-duree{position:relative;z-index:1;margin-left:auto;font-size:.8rem;color:#cfe8d8;border:1px solid #ffffff33;
+ padding:.15rem .55rem;border-radius:999px;white-space:nowrap}
+/* Chorégraphie : invisible 0-1,15 s, chute, impact ~1,74 s, dépliage, posée 2,55 s */
+#sound-toggle.chute{animation:son-chute 2.55s cubic-bezier(.2,.7,.3,1) both}
+#sound-toggle.chute .son-label,#sound-toggle.chute .son-duree{opacity:0;animation:son-libelle .45s ease 2.05s both}
+#sound-toggle.posee .son-label,#sound-toggle.posee .son-duree{opacity:1}
+@keyframes son-chute{
+ 0%,45%{opacity:0;transform:translateY(-46vh) scaleY(1.16);animation-timing-function:cubic-bezier(.55,0,.85,.45)}
+ 47%{opacity:1}
+ 68%{opacity:1;transform:translateY(0) scaleY(.74)}
+ 74%{transform:translateY(-13px) scaleY(1.05)}
+ 80%{transform:translateY(0) scaleY(.96)}
+ 89%{transform:translateY(-3px) scaleY(1.02)}
+ 95%{transform:translateY(0) scaleY(.99)}
+ 100%{opacity:1;transform:none}}
+#sound-toggle.chute::before{animation:son-deplie 2.55s cubic-bezier(.2,.7,.3,1) both}
+@keyframes son-deplie{
+ 0%,68%{transform:scaleX(.241)}
+ 74%{transform:scaleX(.29)}
+ 80%{transform:scaleX(.59)}
+ 89%{transform:scaleX(.95)}
+ 95%,100%{transform:scaleX(1)}}
+#sound-toggle.chute .son-icone{animation:son-icone-voyage 2.55s cubic-bezier(.2,.7,.3,1) both}
+@keyframes son-icone-voyage{
+ 0%,68%{transform:translateX(194px)}
+ 74%{transform:translateX(181px)}
+ 80%{transform:translateX(101px)}
+ 89%{transform:translateX(12px)}
+ 95%,100%{transform:none}}
+@keyframes son-icone-voyage-mobile{
+ 0%,68%{transform:translateX(101px)}
+ 80%{transform:translateX(55px)}
+ 95%,100%{transform:none}}
+@keyframes son-libelle{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+#sound-toggle.chute .son-icone::before{animation:son-anneau .95s ease-out 1.82s 2}
+#sound-toggle.chute .son-icone::after{animation:son-anneau .95s ease-out 2.1s 2}
+#sound-toggle.flotte .son-icone::before{animation:son-anneau-lent 6s ease-out 1.9s infinite}
+#sound-toggle.flotte .son-icone::after{animation:son-anneau-lent 6s ease-out 4.9s infinite}
+@keyframes son-anneau{0%{transform:scale(1);opacity:.75}100%{transform:scale(2.05);opacity:0}}
+@keyframes son-anneau-lent{0%{transform:scale(1);opacity:.32}55%,100%{transform:scale(1.8);opacity:0}}
+#sound-toggle.flotte{animation:son-flotte 3.6s ease-in-out infinite alternate}
+@keyframes son-flotte{from{transform:translateY(-4px)}to{transform:translateY(4px)}}
+#sound-toggle .arc{transform-origin:15px 12px}
+#sound-toggle.son-pilule:not(.dock) .arc,#sound-toggle.dock[aria-pressed="true"] .arc{animation:son-arc 1.8s ease-in-out infinite}
+#sound-toggle .arc2{animation-delay:.28s!important}
+@keyframes son-arc{0%,100%{opacity:.45}50%{opacity:1}}
+/* Coin bas-droit après activation (morph FLIP 680 ms piloté en JS) */
+#sound-toggle.dock{position:fixed;top:auto;right:clamp(1rem,4vw,3rem);bottom:12vh;
+ width:48px;height:48px;padding:0;justify-content:center;animation:none}
+#sound-toggle.dock::before{background:#000a;border-color:#ffffff55;backdrop-filter:blur(6px)}
+#sound-toggle.dock .son-icone{flex-basis:48px;background:transparent;color:var(--blanc)}
+#sound-toggle.dock[aria-pressed="true"] .son-icone{color:var(--vert-vif)}
+#sound-toggle.dock .son-label,#sound-toggle.dock .son-duree{display:none}
+#sound-toggle.dock .son-icone::before,#sound-toggle.dock .son-icone::after{animation:none;opacity:0}
+#sound-toggle.morph{transition:transform .68s cubic-bezier(.22,1,.36,1),width .68s cubic-bezier(.22,1,.36,1),height .68s cubic-bezier(.22,1,.36,1),background .68s}
+
+/* Situations */
+.situations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr));
+ gap:1px;background:#ffffff2a;border:1px solid #ffffff2a;margin-top:3rem;position:relative;z-index:2}
+.situation{background:#0b100de8;padding:1.8rem;display:flex;flex-direction:column;gap:.7rem}
+.situation-num{color:var(--vert-vif);letter-spacing:.2em;font-size:.75rem;font-weight:700}
+.situation h3{font-size:1.35rem;line-height:1.15;text-transform:uppercase;letter-spacing:.01em}
+.situation-douleur{font-family:"Instrument Serif",Georgia,serif;font-style:italic;
+ font-size:1.18rem;line-height:1.35;color:var(--blanc)}
+.situation p{color:#d6d0c4}
+.situation p b{color:var(--blanc)}
+.situation-lien{margin-top:auto;padding-top:.6rem;color:var(--vert-vif);font-weight:750;
+ text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.situation-lien:hover{text-decoration:underline}
+
+/* Preuve */
+.preuve{background:radial-gradient(60rem 30rem at 85% -10%,#14532d40,transparent 60%),#070907}
+.preuve .lede{max-width:52rem}
+.preuve-bloc{margin-top:2.6rem;border:1px solid #ffffff2a;background:#0d100ee6;
+ padding:clamp(1.2rem,3vw,2.2rem);border-radius:1rem;position:relative;z-index:2}
+.demo-etiquette{display:inline-block;background:var(--vert);color:#fff;font-weight:700;
+ font-size:.84rem;padding:.38rem .85rem;border-radius:999px;margin-bottom:1.2rem}
+.tableau-wrap{overflow-x:auto}
+.tableau-suivi{width:100%;min-width:46rem;border-collapse:collapse;font-size:.95rem}
+.tableau-suivi th{text-align:left;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem;
+ color:var(--vert-vif);padding:.7rem .8rem;border-bottom:2px solid #2fae6e66}
+.tableau-suivi td{padding:.85rem .8rem;border-bottom:1px solid #ffffff1f;color:#e7e2d9;vertical-align:top}
+.tableau-suivi td:first-child{font-weight:850;color:#fff;font-size:1.05rem}
+.etat{display:inline-block;padding:.2rem .65rem;border-radius:999px;font-size:.8rem;
+ font-weight:700;white-space:nowrap;border:1px solid}
+.etat-ok{color:#7ee2ae;border-color:#2fae6e88;background:#14532d55}
+.etat-stop{color:#f3b8a6;border-color:#c96f4a88;background:#5a241355}
+.etat-attention{color:#f5d48a;border-color:#c9a44a88;background:#5a471355}
+.etat-attente{color:#d6d0c4;border-color:#ffffff44;background:#ffffff11}
+.preuve-micro{margin-top:1.2rem;color:#cfe8d8;font-weight:650}
+.preuve-h3{font-size:clamp(1.35rem,3vw,2rem);line-height:1.1;text-transform:uppercase;margin-bottom:1.2rem}
+.verif-grille{list-style:none;padding:0;display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.8rem}
+.verif-grille li{border:1px solid #ffffff2a;border-radius:.7rem;padding:.9rem 1rem .9rem 2.6rem;
+ position:relative;background:#0006;color:#e7e2d9}
+.verif-grille li::before{content:"✓";position:absolute;left:1rem;color:var(--vert-vif);font-weight:900}
+.phrase-forte{margin-top:1.5rem;font-size:clamp(1.2rem,2.6vw,1.7rem);font-weight:850;line-height:1.3;max-width:46rem}
+.point-hebdo{display:grid}
+.point-hebdo>div{display:grid;grid-template-columns:14rem 1fr;gap:1rem;
+ padding:.9rem 0;border-bottom:1px solid #ffffff1f}
+.point-hebdo dt{font-weight:800;color:var(--vert-vif);text-transform:uppercase;
+ font-size:.82rem;letter-spacing:.08em}
+.point-hebdo dd{color:#e7e2d9}
+
+/* Réassurance contact */
+.reassurance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));
+ gap:1px;background:#ffffff2a;border:1px solid #ffffff2a;margin-top:3rem;position:relative;z-index:2}
+.reassurance article{background:#0b100de8;padding:1.6rem}
+.reassurance h3{font-size:1.02rem;text-transform:uppercase;letter-spacing:.03em;margin-bottom:.6rem}
+.reassurance p{color:#d6d0c4}
+
+@media(max-width:760px){
+ .tableau-suivi{min-width:0}
+ .tableau-suivi thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .tableau-suivi tr{display:block;border:1px solid #ffffff2a;border-radius:.8rem;
+  margin-bottom:1rem;padding:.5rem .9rem;background:#0006}
+ .tableau-suivi td{display:flex;gap:1rem;justify-content:space-between;
+  padding:.6rem 0;border-bottom:1px dashed #ffffff22;text-align:right}
+ .tableau-suivi td:last-child{border-bottom:0}
+ .tableau-suivi td::before{content:attr(data-label);flex:0 0 38%;text-align:left;
+  font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--vert-vif);
+  font-weight:750;padding-top:.25rem}
+ .point-hebdo>div{grid-template-columns:1fr;gap:.3rem}
+}
+@media(max-width:640px){
+ nav a:nth-child(-n+4){display:none}
+ nav a:nth-child(5){display:inline-flex}
+ .scene-tc{display:none}
+ .scene-indicator{top:4.1rem;bottom:auto}
+ .son-slot{display:block;height:64px;margin:1.05rem 0 .15rem}
+ #sound-toggle{position:relative;top:auto;right:auto;bottom:auto;left:auto;margin:0 auto}
+ #sound-toggle::before{transform-origin:center}
+ #sound-toggle.chute .son-icone{animation-name:son-icone-voyage-mobile}
+ #sound-toggle.dock{position:fixed;right:.8rem;bottom:calc(2.9rem + env(safe-area-inset-bottom));margin:0}
+ .hero .dispo{display:none}
+ .hero .contenu{padding:4.4rem 1.15rem 5.4rem}
+}
+@media(prefers-reduced-motion:reduce){
+ #sound-toggle.chute,#sound-toggle.flotte{animation:none}
+ #sound-toggle .son-icone::before,#sound-toggle .son-icone::after,
+ #sound-toggle .arc,.numero.flash{animation:none}
+ #sound-toggle.chute .son-label,#sound-toggle.chute .son-duree{animation:none;opacity:1}
+ .scroll-hint{transition:none}
+}
+@media print{#sound-toggle,.son-slot{display:none!important}}
