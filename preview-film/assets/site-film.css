@@ -94,3 +94,17 @@ h1 .lettre,h2 .lettre{display:inline-block;will-change:transform}
 @media(pointer:fine){.cursor{display:block}.cursor.big{width:64px;height:64px;border-color:var(--vert-vif)}}
 @media(max-width:640px){.scene-indicator em{display:none}.marquee-track{animation-duration:18s}}
 @media(prefers-reduced-motion:reduce){.grain,.marquee-track{animation:none}.cursor{display:none}.fond-video{transform:none}}
+
+/* === Correctifs mobile préversion 3 === */
+header{background:linear-gradient(#000e,#0000)}
+.numero{pointer-events:none}
+@media(max-width:640px){
+ .numero{font-size:3rem;top:4.2rem;right:.8rem;opacity:.55}
+ .scene{padding:5.2rem 1.1rem 4.5rem}
+ h2{font-size:clamp(1.9rem,10.5vw,2.6rem)}
+ h1{font-size:clamp(2.3rem,12vw,3.2rem)}
+ .scene-indicator{background:#000a;padding:.35rem .7rem;border-radius:999px;bottom:.8rem;left:.8rem}
+ .hero .contenu{padding:0 1.1rem 9vh}
+ .scrub-sticky .contenu{padding:0 1.1rem 9vh}
+ .contact-mail{font-size:1.15rem;word-break:break-all}
+}
