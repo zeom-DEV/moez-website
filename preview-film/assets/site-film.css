@@ -108,3 +108,26 @@ header{background:linear-gradient(#000e,#0000)}
  .scrub-sticky .contenu{padding:0 1.1rem 9vh}
  .contact-mail{font-size:1.15rem;word-break:break-all}
 }
+
+/* preview4 : ouverture film, souris, vol continu */
+.hero-media{position:absolute;inset:-4%;will-change:transform}
+.hero-media video.fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.62}
+.dispo{display:inline-flex;align-items:center;gap:.55rem;border:1px solid #ffffff3a;border-radius:999px;padding:.45rem 1rem;font-size:.85rem;margin-top:1.4rem;background:#0008}
+.dispo .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--vert-vif);box-shadow:0 0 0 0 #2fae6e88;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 .55rem transparent}100%{box-shadow:0 0 0 0 transparent}}
+.sound-toggle{position:absolute;right:clamp(1rem,4vw,3rem);bottom:12vh;z-index:5;width:3rem;height:3rem;border-radius:50%;border:1px solid #ffffff55;background:#000a;color:var(--blanc);font-size:1.15rem;cursor:pointer}
+.scroll-hint{position:absolute;left:50%;bottom:2rem;transform:translateX(-50%);z-index:3;font-size:.75rem;letter-spacing:.3em;text-transform:uppercase;color:#d6d0c4;animation:hint 2.2s ease-in-out infinite;white-space:nowrap}
+@keyframes hint{50%{transform:translate(-50%,.45rem)}}
+.scrub-wrap{height:650vh}
+.flight-media{position:absolute;inset:0;overflow:hidden}
+.flight-media video{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;opacity:0;will-change:opacity,transform}
+.flight-copy{position:absolute;left:clamp(1rem,6vw,5rem);right:clamp(1rem,6vw,5rem);bottom:10vh;z-index:2;opacity:0;pointer-events:none;will-change:opacity,transform}
+.flight-copy h2{font-size:clamp(2.2rem,7vw,6rem)}
+.flight-bar{position:absolute;left:clamp(1rem,6vw,5rem);right:clamp(1rem,6vw,5rem);bottom:4.5vh;height:2px;background:#ffffff2a;z-index:3}
+.flight-bar span{display:block;height:100%;background:var(--vert-vif);transform:scaleX(0);transform-origin:left}
+.compteurs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:1rem;margin-top:2.5rem;position:relative;z-index:2}
+.compteurs div{border-top:2px solid var(--vert-vif);padding-top:.8rem}
+.compteurs b{display:block;font-size:clamp(2rem,5vw,3.4rem);line-height:1}
+.compteurs span{color:#d6d0c4;font-size:.9rem}
+@media(max-width:640px){.scroll-hint{display:none}.sound-toggle{bottom:16vh}.flight-copy{bottom:12vh}.numero{font-size:4.5rem;top:9vh}}
+@media(prefers-reduced-motion:reduce){.scroll-hint,.dispo .dot{animation:none}}

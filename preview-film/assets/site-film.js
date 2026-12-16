@@ -4,18 +4,12 @@ var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var fine=window.matchMedia("(pointer: fine)").matches;
 if(reduced){document.body.classList.add("reduced");
  document.querySelectorAll("video[autoplay]").forEach(function(v){v.removeAttribute("autoplay");v.pause();});}
-// Dialogue publicité avec son
-var dlg=document.getElementById("pub-dialog"),vid=document.getElementById("pub-video");
-function ouvrir(){if(dlg.showModal){dlg.showModal();vid.play().catch(function(){});}}
-["lancer-pub","lancer-pub-2"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",ouvrir);});
-document.getElementById("fermer-pub").addEventListener("click",function(){vid.pause();dlg.close();});
-dlg.addEventListener("close",function(){vid.pause();});
 
 // Chargeur médias même domaine : vidéos encodées base64 dans le dépôt, décodées en Blob
 var mediaCache={};
 function loadMedia(name){
  if(mediaCache[name])return mediaCache[name];
- mediaCache[name]=fetch("./assets/"+name+".b64.txt").then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+ mediaCache[name]=((window.__mediaEarly&&window.__mediaEarly[name])?window.__mediaEarly[name].then(function(t){return{ok:true,text:function(){return Promise.resolve(t)}}}) : fetch("./assets/"+name+".b64.txt")).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
  .then(function(t){var bin=atob(t.trim()),bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return URL.createObjectURL(new Blob([bytes],{type:"video/mp4"}));});
@@ -36,10 +30,6 @@ if("IntersectionObserver" in window){
  });},{rootMargin:"500px"});
  document.querySelectorAll("video.fond-video").forEach(function(v){mio.observe(v);});
 }
-var pubV=document.getElementById("pub-video");
-if(pubV){var oldOuvrir=ouvrir;ouvrir=function(){attach(pubV).then(function(){oldOuvrir();});};
- ["lancer-pub","lancer-pub-2"].forEach(function(id){var b=document.getElementById(id);if(b){b.replaceWith(b.cloneNode(true));}});
- ["lancer-pub","lancer-pub-2"].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener("click",ouvrir);});}
 
 // Vidéos de fond : lecture seulement quand la scène est à l'écran (performance mobile)
 if(!reduced&&"IntersectionObserver" in window){
@@ -48,6 +38,109 @@ if(!reduced&&"IntersectionObserver" in window){
  });},{threshold:.15});
  document.querySelectorAll("video.fond-video").forEach(function(v){vio.observe(v);});
 }
+
+// --- Ouverture film : autoplay immédiat, reprise au premier geste si bloqué
+function playHero(){if(heroV&&!reduced){heroV.muted=heroV.defaultMuted=true;var pr=heroV.play();if(pr)pr.catch(function(){});}}
+if(heroV){heroV.addEventListener("canplay",playHero);["pointerdown","touchstart","scroll","keydown"].forEach(function(ev){window.addEventListener(ev,playHero,{passive:true,once:true});});}
+// Petit contrôle son en coin : bascule la pub complète avec son dans le héros même
+var soundBtn=document.getElementById("sound-toggle"),soundOn=false;
+if(soundBtn&&heroV){soundBtn.addEventListener("click",function(){
+ if(!soundOn){loadMedia("pub-complete").then(function(url){var t=heroV.currentTime;heroV.src=url;heroV.muted=false;heroV.loop=false;heroV.currentTime=Math.min(t,40);heroV.play().catch(function(){});soundOn=true;soundBtn.textContent="🔊";soundBtn.setAttribute("aria-pressed","true");soundBtn.setAttribute("aria-label","Couper le son");});}
+ else{heroV.muted=true;soundOn=false;soundBtn.textContent="🔇";soundBtn.setAttribute("aria-pressed","false");soundBtn.setAttribute("aria-label","Activer le son de la publicité");}
+});}
+// La vidéo bouge avec la souris (desktop) / inclinaison (mobile si dispo sans permission)
+var heroMedia=document.getElementById("hero-media"),heroSec=document.querySelector(".hero");
+if(heroMedia&&!reduced){
+ var tx=0,ty=0,cx=0,cy=0,raf=null;
+ function loop(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;heroMedia.style.transform="translate3d("+(cx*-26)+"px,"+(cy*-18)+"px,0) scale(1.06)";if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001)raf=requestAnimationFrame(loop);else raf=null;}
+ function kick(){if(!raf)raf=requestAnimationFrame(loop);}
+ heroSec.addEventListener("pointermove",function(e){if(e.pointerType&&e.pointerType!=="mouse"&&e.pointerType!=="pen")return;tx=(e.clientX/window.innerWidth-.5)*2;ty=(e.clientY/window.innerHeight-.5)*2;kick();},{passive:true});
+  heroSec.addEventListener("pointerleave",function(){tx=0;ty=0;kick();});
+ window.addEventListener("deviceorientation",function(e){if(e.gamma==null)return;tx=Math.max(-1,Math.min(1,e.gamma/28));ty=Math.max(-1,Math.min(1,(e.beta-45)/28));kick();},{passive:true});
+}
+// --- Vol continu sans coupes, adapté de scroll-world (MIT, Copyright (c) 2026 cyw,
+// https://github.com/oso95/scroll-world) : blob-seek coalescé, crossfade aux
+// raccords, linger, poster jusqu'à première frame peinte, prime au premier toucher.
+// Connecteurs générés localement : dernière frame d'une scène -> première de la suivante.
+(function(){
+ var stage=document.getElementById("flight-media"),wrap=document.getElementById("douleur");
+ if(!stage||!wrap)return;
+ var segs=[
+  {media:"pub-hero",w:1.5,copy:0,linger:.35},
+  {media:"conn1",w:.55,copy:-1},
+  {media:"scene-livraison",w:1,copy:1,linger:.4},
+  {media:"conn2",w:.55,copy:-1},
+  {media:"scene-cliente",w:1,copy:2,linger:.4},
+  {media:"conn3",w:.55,copy:-1},
+  {media:"scene-bureau",w:1,copy:3,linger:.4},
+  {media:"conn4",w:.55,copy:-1},
+  {media:"scene-portrait",w:1.1,copy:4,linger:.45}
+ ];
+ var copies=document.querySelectorAll(".flight-copy"),barFill=document.getElementById("flight-bar-fill");
+ segs.forEach(function(sg){
+  var v=document.createElement("video");v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload="auto";
+  v.setAttribute("muted","");v.setAttribute("playsinline","");v.dataset.media=sg.media;
+  stage.appendChild(v);sg.video=v;sg.ready=false;sg.loading=false;sg.cur=-1;
+ });
+ var total=segs.reduce(function(a,s){return a+s.w},0);
+ function loadSeg(sg){if(sg.loading||sg.ready)return;sg.loading=true;
+  loadMedia(sg.media).then(function(url){sg.video.src=url;sg.video.load();})
+  .catch(function(){sg.loading=false;});
+  sg.video.addEventListener("loadedmetadata",function(){sg.ready=true;sg.dur=sg.video.duration||8;});
+ }
+ // charge les 3 premiers segments dès l'approche, puis en avance
+ function preloadAround(idx){for(var i=Math.max(0,idx-1);i<Math.min(segs.length,idx+3);i++)loadSeg(segs[i]);}
+ if("IntersectionObserver" in window){var fio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){preloadAround(0);fio.disconnect();}});},{rootMargin:"120%"});fio.observe(wrap);}
+ else preloadAround(0);
+ window.addEventListener("touchstart",function(){segs.forEach(function(sg){if(sg.ready&&sg.video.paused){var p=sg.video.play();if(p)p.then(function(){sg.video.pause();}).catch(function(){});}});},{passive:true,once:true});
+ function lingerEase(x,L){if(!L)return x;var c=x-.5;return (1-L)*x+L*(4*c*c*c+.5);}
+ var ticking=false;
+ function read(){
+  ticking=false;
+  var rect=wrap.getBoundingClientRect(),vh=window.innerHeight;
+  var span=wrap.offsetHeight-vh;if(span<=0)return;
+  var prog=Math.max(0,Math.min(1,-rect.top/span));
+  if(barFill)barFill.style.transform="scaleX("+prog+")";
+  var pos=prog*total,acc=0,active=0;
+  segs.forEach(function(sg,i){
+   var start=acc,end=acc+sg.w;acc=end;
+   var local=Math.max(0,Math.min(1,(pos-start)/sg.w));
+   var fade=.09/sg.w; // crossfade aux raccords
+   var op=1;
+   if(pos<start-fade*sg.w||pos>end+fade*sg.w)op=0;
+   else if(pos<start)op=(pos-(start-fade*sg.w))/(fade*sg.w);
+   else if(pos>end)op=1-(pos-end)/(fade*sg.w);
+   sg.video.style.opacity=op.toFixed(3);
+   sg.video.style.transform="scale("+(1.1-.07*local)+")";
+   if(op>0){active=i;preloadAround(i);
+    if(sg.ready&&!reduced){
+     var target=lingerEase(local,sg.linger||0)*(sg.dur||8);
+     if(Math.abs(target-sg.cur)>.04&&!sg.video.seeking){sg.cur=target;try{sg.video.currentTime=target;}catch(e){}}
+    }
+   }
+  });
+  copies.forEach(function(c,ci){
+   var segIdx=-1;segs.forEach(function(sg,i){if(sg.copy===ci)segIdx=i;});
+   var on=(segIdx===active);
+   c.style.opacity=on?1:0;c.style.transform="translateY("+(on?0:26)+"px)";c.style.transition="opacity .45s,transform .45s";
+  });
+ }
+ function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(read);}}
+ window.addEventListener("scroll",onScroll,{passive:true});
+ window.addEventListener("resize",onScroll,{passive:true});
+ read();
+})();
+// Compteurs animés
+if("IntersectionObserver" in window){
+ var cio=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(!e.isIntersecting)return;cio.unobserve(e.target);
+  var end=+e.target.dataset.count,suf=e.target.dataset.suffix||"",t0=null;
+  function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1400);e.target.textContent=Math.round(end*(1-Math.pow(1-p,3)))+suf;if(p<1)requestAnimationFrame(step);}
+  if(reduced)e.target.textContent=end+suf;else requestAnimationFrame(step);
+ });},{threshold:.4});
+ document.querySelectorAll("[data-count]").forEach(function(el){cio.observe(el);});
+}
+
 // Indicateur de scène (fonctionne aussi sans GSAP)
 var now=document.getElementById("scene-now"),name=document.getElementById("scene-name");
 if("IntersectionObserver" in window){
@@ -122,20 +215,6 @@ else{
   gsap.fromTo(n,{y:amp,x:amp/3},{y:-amp,x:-amp/3,ease:"none",
    scrollTrigger:{trigger:n.closest("section, .scrub-wrap")||n.parentElement,start:"top bottom",end:"bottom top",scrub:true}});
  });
- // Scrubbing du film, scène 01, avec zoom traversant en sortie
- var sv=document.getElementById("scrub-video");
- if(sv){
-  var proxy={t:0};
-  sv.addEventListener("loadedmetadata",function(){
-   gsap.to(proxy,{t:sv.duration||41,ease:"none",
-    scrollTrigger:{trigger:"#douleur",start:"top top",end:"bottom bottom",scrub:.4,
-     onUpdate:function(){var cible=Math.min(proxy.t,(sv.duration||41)-.05);if(sv.readyState>1&&Math.abs(sv.currentTime-cible)>.04&&!sv.seeking)sv.currentTime=cible;}}});
-  });
-  gsap.fromTo(sv,{scale:1.15},{scale:1.3,opacity:.35,ease:"none",
-   scrollTrigger:{trigger:"#douleur",start:"60% top",end:"bottom bottom",scrub:true}});
-  gsap.to("#douleur .contenu",{yPercent:-20,opacity:0,ease:"none",
-   scrollTrigger:{trigger:"#douleur",start:"70% top",end:"bottom bottom",scrub:true}});
- }
  // Étapes et postes : entrée en cascade décalée
  [".etape",".poste",".presta"].forEach(function(sel){
   gsap.utils.toArray(sel).forEach(function(el,i){
